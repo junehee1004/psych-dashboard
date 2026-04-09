@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>추가제작 의뢰서 관리 대시보드</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-dark:   #1e3a5f;
+    --blue-mid:    #2563a8;
+    --blue-light:  #dbeafe;
+    --blue-pale:   #f0f7ff;
+    --teal:        #0e7490;
+    --teal-light:  #cffafe;
+    --amber:       #b45309;
+    --amber-light: #fef3c7;
+    --gray-900:    #111827;
+    --gray-700:    #374151;
+    --gray-500:    #6b7280;
+    --gray-300:    #d1d5db;
+    --gray-100:    #f3f4f6;
+    --gray-50:     #f9fafb;
+    --white:       #ffffff;
+    --radius-sm:   6px;
+    --radius-md:   10px;
+    --radius-lg:   14px;
+    --shadow-sm:   0 1px 3px rgba(0,0,0,.08);
+    --shadow-md:   0 4px 16px rgba(0,0,0,.10);
+  }
+
+  body {
+    font-family: 'Malgun Gothic', '맑은 고딕', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-900);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 100%);
+    color: white;
+    padding: 20px 24px 18px;
+  }
+  .header-inner { max-width: 1200px; margin: 0 auto; }
+  .header-title { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+  .header-title span { opacity: .65; font-size: 13px; font-weight: 400; margin-left: 10px; }
+  .header-sub { font-size: 12px; opacity: .7; margin-top: 4px; }
+
+  /* ── MAIN LAYOUT ── */
+  .main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 40px; }
+
+  /* ── STAT CARDS ── */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat {
+    background: var(--white);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    border-left: 3px solid var(--blue-mid);
+  }
+  .stat.teal  { border-left-color: var(--teal); }
+  .stat.amber { border-left-color: var(--amber); }
+  .stat.gray  { border-left-color: var(--gray-500); }
+  .stat-label { font-size: 11px; color: var(--gray-500); font-weight: 500; text-transform: uppercase; letter-spacing: .4px; }
+  .stat-value { font-size: 26px; font-weight: 700; color: var(--gray-900); margin-top: 2px; }
+
+  /* ── CARD / PANEL ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    border: 1px solid var(--gray-300);
+  }
+
+  /* ── TABS ── */
+  .tab-bar {
+    display: flex;
+    border-bottom: 2px solid var(--gray-300);
+    background: var(--gray-50);
+    padding: 0 16px;
+  }
+  .tab-btn {
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-500);
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: color .15s, border-color .15s;
+    white-space: nowrap;
+  }
+  .tab-btn.active { color: var(--blue-mid); border-bottom-color: var(--blue-mid); }
+  .tab-btn:hover:not(.active) { color: var(--gray-700); }
+
+  /* ── TOOLBAR ── */
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--gray-100);
+    background: var(--gray-50);
+  }
+  .search-wrap { position: relative; flex: 1; min-width: 180px; }
+  .search-icon {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--gray-500); pointer-events: none; font-size: 14px;
+  }
+  .search-wrap input {
+    width: 100%; padding: 8px 10px 8px 32px;
+    border: 1px solid var(--gray-300); border-radius: var(--radius-sm);
+    font-size: 13px; background: var(--white); color: var(--gray-900);
+    transition: border-color .15s, box-shadow .15s;
+    font-family: inherit;
+  }
+  .search-wrap input:focus { outline: none; border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(37,99,168,.12); }
+  select {
+    padding: 8px 10px; border: 1px solid var(--gray-300); border-radius: var(--radius-sm);
+    font-size: 13px; background: var(--white); color: var(--gray-700); cursor: pointer;
+    font-family: inherit;
+  }
+  select:focus { outline: none; border-color: var(--blue-mid); }
+  .btn {
+    padding: 8px 14px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500; cursor: pointer; border: none;
+    transition: background .15s, transform .1s; font-family: inherit;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--blue-mid); color: white; }
+  .btn-primary:hover { background: var(--blue-dark); }
+  .btn-outline { background: white; color: var(--gray-700); border: 1px solid var(--gray-300); }
+  .btn-outline:hover { background: var(--gray-50); }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead { position: sticky; top: 0; z-index: 1; }
+  th {
+    padding: 10px 12px; text-align: left;
+    background: var(--blue-dark); color: white;
+    font-weight: 600; font-size: 12px; white-space: nowrap;
+  }
+  th:first-child { border-radius: 0; }
+  td {
+    padding: 10px 12px; border-bottom: 1px solid var(--gray-100);
+    vertical-align: top;
+  }
+  tr:hover td { background: var(--blue-pale); }
+  tr:last-child td { border-bottom: none; }
+
+  .test-name  { font-weight: 600; font-size: 13px; color: var(--gray-900); }
+  .test-author{ font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+
+  /* Category badges */
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 20px; white-space: nowrap;
+  }
+  .badge-심리검사 { background: #dbeafe; color: #1e40af; }
+  .badge-와이즈박스{ background: #d1fae5; color: #065f46; }
+  .badge-단체검사 { background: #fef3c7; color: #92400e; }
+  .badge-소모품   { background: #f3f4f6; color: #374151; }
+
+  /* Component chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip {
+    display: inline-block; font-size: 11px; padding: 2px 8px;
+    border-radius: 4px; white-space: nowrap;
+  }
+  .chip-comp { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .chip-code { background: var(--gray-100); color: var(--gray-500); font-family: monospace; font-size: 10px; }
+
+  .date-text { font-size: 12px; color: var(--gray-500); }
+
+  /* ── DB GRID ── */
+  .db-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; padding: 16px; }
+  .db-card {
+    background: var(--white); border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md); padding: 14px; transition: box-shadow .15s;
+  }
+  .db-card:hover { box-shadow: var(--shadow-md); }
+  .db-card-header { margin-bottom: 10px; }
+  .db-card-name { font-weight: 700; font-size: 13px; color: var(--gray-900); line-height: 1.4; }
+  .db-card-meta { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+  .db-card-author { font-size: 11px; color: var(--gray-500); }
+  .db-card-divider { height: 1px; background: var(--gray-100); margin: 8px 0; }
+  .db-comp-row { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
+  .db-comp-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue-mid); flex-shrink: 0; }
+  .db-comp-name { font-size: 12px; color: var(--gray-700); }
+  .db-comp-code { font-size: 10px; color: var(--gray-500); font-family: monospace; }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center; padding: 60px 20px;
+    color: var(--gray-500); font-size: 14px;
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 10px; }
+
+  /* ── RESULT COUNT ── */
+  .result-count { font-size: 12px; color: var(--gray-500); padding: 8px 16px; background: var(--gray-50); border-bottom: 1px solid var(--gray-100); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    .site-header { padding: 16px; }
+    .header-title { font-size: 17px; }
+    .main { padding: 12px 10px 32px; }
+    .tab-btn { padding: 10px 12px; font-size: 12px; }
+    th, td { padding: 8px; font-size: 12px; }
+    .db-grid { grid-template-columns: 1fr; }
+    .toolbar { padding: 10px; }
+    .search-wrap { min-width: 100%; }
+  }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    text-align: center; padding: 20px;
+    font-size: 11px; color: var(--gray-500);
+    border-top: 1px solid var(--gray-200);
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-title">추가제작 의뢰서 관리 대시보드<span>콘텐츠 개발 파트</span></div>
+    <div class="header-sub">의뢰서 데이터 · 검사 구성품 DB 통합 조회</div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- 통계 카드 -->
+  <div class="stats" id="stats">
+    <div class="stat"><div class="stat-label">전체 검사</div><div class="stat-value" id="s-tests">—</div></div>
+    <div class="stat teal"><div class="stat-label">전체 구성품</div><div class="stat-value" id="s-comps">—</div></div>
+    <div class="stat amber"><div class="stat-label">의뢰 건수</div><div class="stat-value" id="s-orders">—</div></div>
+    <div class="stat gray"><div class="stat-label">조회 결과</div><div class="stat-value" id="s-result">—</div></div>
+  </div>
+
+  <!-- 탭 + 본문 -->
+  <div class="card">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('list', this)">📋 의뢰서 목록</button>
+      <button class="tab-btn" onclick="switchTab('db', this)">🗂 구성품 DB</button>
+    </div>
+
+    <!-- ── 의뢰서 목록 탭 ── -->
+    <div id="tab-list">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="list-search" placeholder="검사명, 구성품, 저자 검색..." oninput="renderList()">
+        </div>
+        <select id="list-cat" onchange="renderList()">
+          <option value="">전체 구분</option>
+          <option>심리검사</option><option>와이즈박스</option>
+          <option>단체검사</option><option>소모품</option>
+        </select>
+        <select id="list-date" onchange="renderList()"></select>
+        <button class="btn btn-outline" onclick="resetFilters()">초기화</button>
+        <button class="btn btn-primary" onclick="exportCSV()">CSV 저장</button>
+      </div>
+      <div class="result-count" id="list-count"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:32%">검사명</th>
+              <th style="width:10%">구분</th>
+              <th style="width:38%">구성품 / 상품코드</th>
+              <th style="width:10%">의뢰일</th>
+              <th style="width:10%">제작수량</th>
+            </tr>
+          </thead>
+          <tbody id="list-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── 구성품 DB 탭 ── -->
+    <div id="tab-db" style="display:none">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="db-search" placeholder="검사명 또는 저자 검색..." oninput="renderDB()">
+        </div>
+        <select id="db-cat" onchange="renderDB()">
+          <option value="">전체 구분</option>
+          <option>심리검사</option><option>와이즈박스</option>
+          <option>단체검사</option><option>소모품</option>
+        </select>
+      </div>
+      <div class="result-count" id="db-count"></div>
+      <div class="db-grid" id="db-grid"></div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  데이터 기준: 2025년 10월 ~ 12월 추가제작 의뢰서 &nbsp;|&nbsp; 총 9건
+</footer>
+
+<script>
+// ── 원본 데이터 ──────────────────────────────────────────────
+const RAW = [{"date":"2025-10-30","category":"심리검사","test_name":"STAND 실어증-신경언어장애 선별검사","author":"김향희 외","component":"검사지","product_code":"1008510005","make_qty":"2000"},{"date":"2025-10-30","category":"심리검사","test_name":"K-WPPSI-IV 한국 웩슬러 유아지능검사 4판","author":"박혜원 외","component":"기록지 2~3세용","product_code":"1010610011","make_qty":"20000"},{"date":"2025-10-30","category":"심리검사","test_name":"SIS-C 한국판 아동용 지원정도척도","author":"서효정 외","component":"기록지","product_code":"1454110003","make_qty":"1000"},{"date":"2025-10-30","category":"심리검사","test_name":"K-Bayley-III 한국형 베일리 영유아 발달검사 3판","author":"이순행 외","component":"실시지침서","product_code":"1014010027","make_qty":"100"},{"date":"2025-10-30","category":"와이즈박스","test_name":"톡톡 CBPT 인지행동놀이치료 캘린더","author":"유선미 외","component":"SET","product_code":"1447510001","make_qty":"500"},{"date":"2025-10-30","category":"와이즈박스","test_name":"마음챙김 놀이세트","author":"정하나 외","component":"SET","product_code":"1450110001","make_qty":"500"},{"date":"2025-10-30","category":"와이즈박스","test_name":"자기돌봄 노트","author":"이정애 외","component":"-","product_code":"1493310001","make_qty":"8000"},{"date":"2025-10-30","category":"와이즈박스","test_name":"의미 단위 끊어 읽기","author":"김지인 외","component":"-","product_code":"1494310001","make_qty":"1000"},{"date":"2025-10-30","category":"와이즈박스","test_name":"문장이 술술 플레이박스","author":"김희영","component":"SET","product_code":"1009010036","make_qty":"500"},{"date":"2025-10-30","category":"단체검사","test_name":"단체검사 USB","author":"-","component":"USB","product_code":"","make_qty":"1000"},{"date":"2025-11-06","category":"심리검사","test_name":"SRRS 영유아 자기조절력 검사 부모보고형","author":"양옥승","component":"검사지 유아용3","product_code":"1485010004","make_qty":"2000"},{"date":"2025-11-06","category":"심리검사","test_name":"K-SAED 한국판 정서행동문제 검사","author":"진미영 외","component":"평정검사지","product_code":"1010210003","make_qty":"2000"},{"date":"2025-11-06","category":"심리검사","test_name":"K-SAED 한국판 정서행동문제 검사","author":"진미영 외","component":"면담검사지","product_code":"","make_qty":"2000"},{"date":"2025-11-06","category":"심리검사","test_name":"K-SAED 한국판 정서행동문제 검사","author":"진미영 외","component":"관찰검사지","product_code":"","make_qty":"2000"},{"date":"2025-11-06","category":"와이즈박스","test_name":"감정단어사전","author":"이지영","component":"SET","product_code":"1469210001","make_qty":"200"},{"date":"2025-11-06","category":"와이즈박스","test_name":"NEW 동물가족화 카드(개정판)","author":"이은주 외","component":"SET","product_code":"1479910001","make_qty":"1000"},{"date":"2025-11-06","category":"와이즈박스","test_name":"화가 펑? 속이 뻥! 분노대처카드","author":"초등상담나무","component":"SET","product_code":"1483210002","make_qty":"1000"},{"date":"2025-11-06","category":"와이즈박스","test_name":"나의 꿈나무 만들기(10인용)","author":"-","component":"SET","product_code":"1471610001","make_qty":"2000"},{"date":"2025-11-06","category":"단체검사","test_name":"MLST-II 학습전략검사(청소년용)","author":"박동혁","component":"일체형 검사지","product_code":"","make_qty":"60000"},{"date":"2025-11-06","category":"소모품","test_name":"C-1 형 박스","author":"-","component":"-","product_code":"","make_qty":"2000"},{"date":"2025-11-06","category":"소모품","test_name":"D형박스","author":"-","component":"-","product_code":"","make_qty":"2000"},{"date":"2025-11-12","category":"심리검사","test_name":"한국판 Young 심리도식 질문지","author":"최영희 외","component":"확장형 질문지","product_code":"1012410003","make_qty":"3000"},{"date":"2025-11-12","category":"심리검사","test_name":"한국판 Young 심리도식 질문지","author":"최영희 외","component":"단축형 질문지","product_code":"1012410009","make_qty":"3000"},{"date":"2025-11-12","category":"와이즈박스","test_name":"합리적 사고 카드 2판","author":"이은주 외","component":"세트","product_code":"1488210001","make_qty":"500"},{"date":"2025-11-12","category":"단체검사","test_name":"CATA적성검사","author":"이종구 외","component":"개인결과표","product_code":"","make_qty":"2000"},{"date":"2025-11-12","category":"단체검사","test_name":"Holland® 홀랜드® 진로성숙검사(중등용)","author":"안창규 외","component":"개인결과표","product_code":"","make_qty":"2000"},{"date":"2025-11-12","category":"단체검사","test_name":"K-TABS 한국판 영유아 기질 및 비전형 행동 척도 개정판","author":"김정미","component":"개인결과표","product_code":"","make_qty":"2000"},{"date":"2025-11-12","category":"단체검사","test_name":"K-TABS 한국판 영유아 기질 및 비전형 행동 척도 개정판","author":"김정미","component":"통계표","product_code":"","make_qty":"1000"},{"date":"2025-11-12","category":"단체검사","test_name":"NEO 네오 성격검사(청소년용)","author":"안창규 외","component":"통계표","product_code":"","make_qty":"3000"},{"date":"2025-11-12","category":"단체검사","test_name":"NEO 네오 성격검사(초등용)","author":"","component":"통계표","product_code":"","make_qty":"2000"},{"date":"2025-11-12","category":"단체검사","test_name":"PAI-A 청소년 성격평가 질문지","author":"홍상황 외","component":"통계표","product_code":"","make_qty":"1000"},{"date":"2025-11-12","category":"단체검사","test_name":"미래별 진로탐색검사","author":"김봉환","component":"해석지침서","product_code":"","make_qty":"300"},{"date":"2025-11-12","category":"단체검사","test_name":"잠재능력검사 B type(인성)_예비중학생용)","author":"안창규 외","component":"개인결과표","product_code":"","make_qty":"4000"},{"date":"2025-11-12","category":"단체검사","test_name":"잠재능력검사 B type(인성)_예비중학생용)","author":"안창규 외","component":"통계표","product_code":"","make_qty":"1000"},{"date":"2025-11-12","category":"단체검사","test_name":"잠재능력 진단검사 Compact type","author":"김동일","component":"개인결과표","product_code":"","make_qty":"10000"},{"date":"2025-11-12","category":"단체검사","test_name":"잠재능력 진단검사 Compact type","author":"김동일","component":"통계표","product_code":"","make_qty":"2000"},{"date":"2025-11-12","category":"단체검사","test_name":"잠재능력 진단검사 Compact type","author":"김동일","component":"해석지침서","product_code":"","make_qty":"1000"},{"date":"2025-11-12","category":"소모품","test_name":"단체검사 결과지 파일철(책임교사제공용)","author":"-","component":"-","product_code":"","make_qty":"5000"},{"date":"2025-11-12","category":"소모품","test_name":"A3 OPP 비닐(결과지발송용)","author":"-","component":"-","product_code":"","make_qty":"30000"},{"date":"2025-11-19","category":"심리검사","test_name":"LSSC 학령기 아동 언어검사","author":"이윤경 외","component":"기록지","product_code":"1006210002","make_qty":"12000"},{"date":"2025-11-19","category":"심리검사","test_name":"CISA-2 지역사회적응검사","author":"김동일 외","component":"기록지","product_code":"1001810002","make_qty":"8000"},{"date":"2025-11-19","category":"심리검사","test_name":"K-CDI 2: SR 한국어판 아동우울척도 2판 표준형","author":"김지혜 외","component":"표준형 검사지","product_code":"1437510002","make_qty":"22000"},{"date":"2025-11-19","category":"심리검사","test_name":"DT 난독 검사","author":"김애화 외","component":"전문가 지침서","product_code":"1486510001","make_qty":"100"},{"date":"2025-11-19","category":"심리검사","test_name":"DT 난독 검사","author":"김애화 외","component":"검사틀","product_code":"","make_qty":"100"},{"date":"2025-11-19","category":"심리검사","test_name":"DT 난독 검사","author":"김애화 외","component":"검사자용 기록지","product_code":"","make_qty":"1000"},{"date":"2025-11-19","category":"심리검사","test_name":"DT 난독 검사","author":"김애화 외","component":"학생용 검사지","product_code":"","make_qty":"1000"},{"date":"2025-11-19","category":"심리검사","test_name":"DT 난독 검사","author":"김애화 외","component":"전체 케이스","product_code":"","make_qty":"100"},{"date":"2025-11-19","category":"심리검사","test_name":"SCT-A 청소년 문장완성검사","author":"이우경","component":"청소년용 검사지","product_code":"1013010002","make_qty":"40000"},{"date":"2025-11-19","category":"와이즈박스","test_name":"마음챙김 만년 달력","author":"-","component":"-","product_code":"1478010001","make_qty":"500"},{"date":"2025-11-19","category":"소모품","test_name":"A형 배송박스","author":"-","component":"-","product_code":"","make_qty":"5000"},{"date":"2025-11-19","category":"소모품","test_name":"C-3형 배송박스","author":"-","component":"-","product_code":"","make_qty":"2000"},{"date":"2025-11-19","category":"소모품","test_name":"대박스","author":"-","component":"-","product_code":"","make_qty":"2000"},{"date":"2025-12-01","category":"심리검사","test_name":"문해력 발달 과정 탐색을 위한 초기 문해력 종합검사","author":"정종성 외","component":"전문가 지침서","product_code":"1498010001","make_qty":"500"},{"date":"2025-12-01","category":"심리검사","test_name":"문해력 발달 과정 탐색을 위한 초기 문해력 종합검사","author":"정종성 외","component":"검사 카드","product_code":"","make_qty":"500"},{"date":"2025-12-01","category":"심리검사","test_name":"문해력 발달 과정 탐색을 위한 초기 문해력 종합검사","author":"정종성 외","component":"검사자용 기록지","product_code":"","make_qty":"5000"},{"date":"2025-12-01","category":"심리검사","test_name":"문해력 발달 과정 탐색을 위한 초기 문해력 종합검사","author":"정종성 외","component":"아동용 검사지","product_code":"","make_qty":"5000"},{"date":"2025-12-01","category":"심리검사","test_name":"문해력 발달 과정 탐색을 위한 초기 문해력 종합검사","author":"정종성 외","component":"전체 케이스","product_code":"","make_qty":"500"},{"date":"2025-12-01","category":"심리검사","test_name":"문해력 발달 과정 탐색을 위한 초기 문해력 종합검사","author":"정종성 외","component":"가림종이","product_code":"","make_qty":"500"},{"date":"2025-12-01","category":"심리검사","test_name":"ADOS-2 자폐증 진단 관찰 스케쥴 2","author":"유희정 외","component":"사물키트","product_code":"1016310011","make_qty":"15"},{"date":"2025-12-01","category":"심리검사","test_name":"SRRS 영유아 자기조절력 검사","author":"양옥승","component":"전문가 지침서(공용)","product_code":"1485010001","make_qty":"100"},{"date":"2025-12-01","category":"와이즈박스","test_name":"공감대화카드","author":"초등상담나무","component":"활용가이드","product_code":"1009810004","make_qty":"500"},{"date":"2025-12-10","category":"심리검사","test_name":"문해력 발달 과정 탐색을 위한 초기 문해력 종합검사","author":"정종성 외","component":"전문가 지침서","product_code":"1498010001","make_qty":"500"},{"date":"2025-12-10","category":"심리검사","test_name":"문해력 발달 과정 탐색을 위한 초기 문해력 종합검사","author":"정종성 외","component":"검사 카드","product_code":"","make_qty":"500"},{"date":"2025-12-10","category":"심리검사","test_name":"문해력 발달 과정 탐색을 위한 초기 문해력 종합검사","author":"정종성 외","component":"검사자용 기록지","product_code":"","make_qty":"5000"},{"date":"2025-12-10","category":"심리검사","test_name":"문해력 발달 과정 탐색을 위한 초기 문해력 종합검사","author":"정종성 외","component":"아동용 검사지","product_code":"","make_qty":"5000"},{"date":"2025-12-10","category":"심리검사","test_name":"문해력 발달 과정 탐색을 위한 초기 문해력 종합검사","author":"정종성 외","component":"전체 케이스","product_code":"","make_qty":"500"},{"date":"2025-12-10","category":"심리검사","test_name":"문해력 발달 과정 탐색을 위한 초기 문해력 종합검사","author":"정종성 외","component":"가림종이","product_code":"","make_qty":"500"},{"date":"2025-12-12","category":"심리검사","test_name":"ADI-R 자폐증 진단 면담지 개정판","author":"유희정 외","component":"면담지","product_code":"1002410011","make_qty":"3000"},{"date":"2025-12-12","category":"심리검사","test_name":"ADI-R 자폐증 진단 면담지 개정판","author":"유희정 외","component":"통합적 알고리듬","product_code":"1002410009","make_qty":"3000"},{"date":"2025-12-12","category":"심리검사","test_name":"KPRC 한국 아동청소년 인성평정척도 - 청소년용 - 단축형","author":"홍상황 외","component":"단축형 검사지","product_code":"1445210008","make_qty":"2000"},{"date":"2025-12-12","category":"심리검사","test_name":"K-CDI infant 영아발달검사","author":"김정미","component":"전문가 지침서","product_code":"1480010001","make_qty":"300"},{"date":"2025-12-12","category":"심리검사","test_name":"UW-SET 우리말 낱말 표현검사","author":"신문자 외","component":"전문가 지침서","product_code":"1012310002","make_qty":"50"},{"date":"2025-12-12","category":"심리검사","test_name":"BASA:EN 기초학습기능 수행평가체제:초기수학","author":"김동일","component":"기초평가지록지","product_code":"1008710003","make_qty":"1000"},{"date":"2025-12-12","category":"심리검사","test_name":"PAI-A 청소년 성격평가 질문지_일반 (증보판)","author":"홍상황 외","component":"검사지","product_code":"1437010004","make_qty":"30000"},{"date":"2025-12-12","category":"심리검사","test_name":"LDST 학습장애 선별검사 - 초등용","author":"김동일","component":"검사지","product_code":"1009610003","make_qty":"4000"},{"date":"2025-12-12","category":"심리검사","test_name":"LDST 학습장애 선별검사 - 청소년용","author":"","component":"검사지","product_code":"1009610007","make_qty":"2000"},{"date":"2025-12-12","category":"심리검사","test_name":"KONA 한국어 이야기 평가","author":"권유진 외","component":"전문가 지침서","product_code":"1006510002","make_qty":"200"},{"date":"2025-12-12","category":"심리검사","test_name":"UTAP2 우리말조음음운검사2","author":"김영태 외","component":"전문가지침서","product_code":"1440610001","make_qty":"500"},{"date":"2025-12-12","category":"심리검사","test_name":"UTAP2 우리말조음음운검사2","author":"김영태 외","component":"검사틀","product_code":"","make_qty":"500"},{"date":"2025-12-12","category":"심리검사","test_name":"UTAP2 우리말조음음운검사2","author":"김영태 외","component":"기록지","product_code":"","make_qty":"7500"},{"date":"2025-12-12","category":"심리검사","test_name":"UTAP2 우리말조음음운검사2","author":"김영태 외","component":"분석지","product_code":"","make_qty":"7500"},{"date":"2025-12-12","category":"심리검사","test_name":"UTAP2 우리말조음음운검사2","author":"김영태 외","component":"전체케이스","product_code":"","make_qty":"500"},{"date":"2025-12-12","category":"심리검사","test_name":"로샤 ( Rorschach, 로르샤하 ) 검사 카드 + 기록지 100부","author":"Hermann Rorschach","component":"카드 낱벌","product_code":"1020310004","make_qty":"500"},{"date":"2025-12-12","category":"심리검사","test_name":"로샤 ( Rorschach, 로르샤하 ) 검사 카드 + 기록지 100부","author":"Hermann Rorschach","component":"기록지","product_code":"","make_qty":"500"},{"date":"2025-12-12","category":"심리검사","test_name":"TAT 주제통각검사","author":"Henry A. Murray","component":"카드","product_code":"1020410004","make_qty":"500"},{"date":"2025-12-12","category":"심리검사","test_name":"TAT 주제통각검사","author":"Henry A. Murray","component":"영문메뉴얼","product_code":"","make_qty":"500"},{"date":"2025-12-12","category":"와이즈박스","test_name":"마음이 통통통","author":"조현진","component":"세트","product_code":"1467510001","make_qty":"300"},{"date":"2025-12-12","category":"와이즈박스","test_name":"배우기 쉬운 우리말 규칙","author":"김동희 외","component":"규칙 연습 돌림판 세트","product_code":"1478410002","make_qty":"300"},{"date":"2025-12-12","category":"와이즈박스","test_name":"불안 조절 카드","author":"최재영 외","component":"세트","product_code":"1493010001","make_qty":"500"},{"date":"2025-12-12","category":"와이즈박스","test_name":"인생지도게임","author":"문애경 외","component":"세트","product_code":"1468510001","make_qty":"300"},{"date":"2025-12-12","category":"와이즈박스","test_name":"CBPT 마음탐정","author":"한국인지행동치료상담학회","component":"세트","product_code":"1470310001","make_qty":"200"},{"date":"2025-12-12","category":"와이즈박스","test_name":"하나 둘 셋 액션! 화용 카드","author":"이시라 외","component":"세트","product_code":"1488910001","make_qty":"300"},{"date":"2025-12-12","category":"소모품","test_name":"단체검사용 배송박스","author":"-","component":"-","product_code":"","make_qty":"2000"},{"date":"2025-12-19","category":"심리검사","test_name":"K-CARS 2 한국판 아동기 자폐 평정 척도 2","author":"유희정 외","component":"표준형 평가지","product_code":"1012610003","make_qty":"30000"},{"date":"2025-12-19","category":"심리검사","test_name":"K-CARS 2 한국판 아동기 자폐 평정 척도 2","author":"유희정 외","component":"부모/양육자 질문지","product_code":"","make_qty":"30000"},{"date":"2025-12-19","category":"심리검사","test_name":"K-CARS 2 한국판 아동기 자폐 평정 척도 2","author":"유희정 외","component":"고기능형 평가지","product_code":"1012610001","make_qty":"10000"},{"date":"2025-12-19","category":"심리검사","test_name":"K-CARS 2 한국판 아동기 자폐 평정 척도 2","author":"유희정 외","component":"부모/양육자 질문지","product_code":"","make_qty":"10000"},{"date":"2025-12-19","category":"와이즈박스","test_name":"4차산업 직업카드","author":"김봉환 외","component":"활동지","product_code":"1448010003","make_qty":"1000"},{"date":"2025-12-19","category":"와이즈박스","test_name":"한 장, 감정 욕구 카드","author":"한혜원","component":"세트","product_code":"1496210001","make_qty":"1500"},{"date":"2025-12-29","category":"심리검사","test_name":"K-DTVP-A 한국판 시지각 발달검사 청소년용","author":"조용태","component":"전문가 지침서","product_code":"1005710005","make_qty":"50"},{"date":"2025-12-29","category":"와이즈박스","test_name":"마음 튼튼 노트","author":"김민정 외","component":"-","product_code":"1497510001","make_qty":"3000"},{"date":"2025-12-29","category":"단체검사","test_name":"잠재능력진단검사 Compact type","author":"김동일","component":"검사지","product_code":"1487910002","make_qty":"5000"}];
+
+// ── 유틸 ─────────────────────────────────────────────────────
+function isComp(c){ return c && c !== '-' && c !== 'NaN'; }
+function fmtQty(v){ return v ? Number(v).toLocaleString() : '-'; }
+
+function groupByOrder(data) {
+  const map = {};
+  data.forEach(r => {
+    const key = r.test_name + '||' + r.date;
+    if (!map[key]) map[key] = { ...r, components: [] };
+    if (isComp(r.component)) map[key].components.push({ comp: r.component, code: r.product_code, qty: r.make_qty });
+  });
+  return Object.values(map);
+}
+
+function groupByTestOnly(data) {
+  const map = {};
+  data.forEach(r => {
+    if (!map[r.test_name]) map[r.test_name] = { test_name: r.test_name, author: r.author, category: r.category, dates: [], components: [] };
+    if (!map[r.test_name].dates.includes(r.date)) map[r.test_name].dates.push(r.date);
+    if (isComp(r.component) && !map[r.test_name].components.find(c => c.comp === r.component))
+      map[r.test_name].components.push({ comp: r.component, code: r.product_code });
+  });
+  return Object.values(map);
+}
+
+// ── 날짜 필터 초기화 ──────────────────────────────────────────
+const allDates = [...new Set(RAW.map(r => r.date))].sort();
+const dateSelect = document.getElementById('list-date');
+dateSelect.innerHTML = '<option value="">전체 날짜</option>';
+allDates.forEach(d => {
+  const o = document.createElement('option');
+  o.value = o.textContent = d;
+  dateSelect.appendChild(o);
+});
+
+// ── 통계 ──────────────────────────────────────────────────────
+function updateStats(filtered, grouped) {
+  const tests = new Set(filtered.map(r => r.test_name)).size;
+  const comps = filtered.filter(r => isComp(r.component)).length;
+  document.getElementById('s-tests').textContent  = new Set(RAW.map(r=>r.test_name)).size;
+  document.getElementById('s-comps').textContent  = RAW.filter(r=>isComp(r.component)).length;
+  document.getElementById('s-orders').textContent = allDates.length;
+  document.getElementById('s-result').textContent = grouped.length;
+}
+
+// ── 필터 함수 ─────────────────────────────────────────────────
+function getFiltered(searchId, catId, dateId) {
+  const q   = document.getElementById(searchId).value.toLowerCase();
+  const cat = document.getElementById(catId).value;
+  const dt  = dateId ? document.getElementById(dateId).value : '';
+  return RAW.filter(r =>
+    (!q   || r.test_name.toLowerCase().includes(q) || r.author.toLowerCase().includes(q) || r.component.toLowerCase().includes(q)) &&
+    (!cat || r.category === cat) &&
+    (!dt  || r.date === dt)
+  );
+}
+
+// ── 의뢰서 목록 렌더 ─────────────────────────────────────────
+function renderList() {
+  const filtered = getFiltered('list-search', 'list-cat', 'list-date');
+  const grouped  = groupByOrder(filtered);
+  updateStats(filtered, grouped);
+  document.getElementById('list-count').textContent = `검색 결과: ${grouped.length}건`;
+
+  const tbody = document.getElementById('list-body');
+  if (!grouped.length) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty"><div class="empty-icon">🔍</div>검색 결과가 없습니다</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = grouped.map(g => `
+    <tr>
+      <td>
+        <div class="test-name">${esc(g.test_name)}</div>
+        <div class="test-author">${esc(g.author||'-')}</div>
+      </td>
+      <td><span class="badge badge-${g.category}">${g.category}</span></td>
+      <td>
+        <div class="chips">
+          ${g.components.map(c =>
+            `<span class="chip chip-comp">${esc(c.comp)}</span>${c.code ? `<span class="chip chip-code">${c.code}</span>` : ''}`
+          ).join('') || '<span style="color:#9ca3af;font-size:11px">-</span>'}
+        </div>
+      </td>
+      <td><span class="date-text">${g.date}</span></td>
+      <td style="text-align:right;font-size:12px;color:#374151">${g.components.map(c=>fmtQty(c.qty)).filter(v=>v!=='-').join('<br>') || '-'}</td>
+    </tr>`).join('');
+}
+
+// ── 구성품 DB 렌더 ───────────────────────────────────────────
+function renderDB() {
+  const filtered = getFiltered('db-search', 'db-cat', null);
+  const grouped  = groupByTestOnly(filtered).filter(g => g.components.length > 0);
+  document.getElementById('db-count').textContent = `검색 결과: ${grouped.length}개 검사`;
+
+  const grid = document.getElementById('db-grid');
+  if (!grouped.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="empty-icon">📭</div>검색 결과가 없습니다</div>`;
+    return;
+  }
+  grid.innerHTML = grouped.map(g => `
+    <div class="db-card">
+      <div class="db-card-header">
+        <div class="db-card-name">${esc(g.test_name)}</div>
+        <div class="db-card-meta">
+          <div class="db-card-author">${esc(g.author||'-')}</div>
+          <span class="badge badge-${g.category}" style="font-size:10px;padding:1px 6px">${g.category}</span>
+        </div>
+      </div>
+      <div class="db-card-divider"></div>
+      ${g.components.map(c => `
+        <div class="db-comp-row">
+          <div class="db-comp-dot"></div>
+          <div class="db-comp-name">${esc(c.comp)}</div>
+          ${c.code ? `<div class="db-comp-code">${c.code}</div>` : ''}
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+// ── 탭 전환 ──────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-list').style.display = name === 'list' ? '' : 'none';
+  document.getElementById('tab-db').style.display   = name === 'db'   ? '' : 'none';
+  if (name === 'db') renderDB();
+}
+
+// ── 필터 초기화 ───────────────────────────────────────────────
+function resetFilters() {
+  document.getElementById('list-search').value = '';
+  document.getElementById('list-cat').value    = '';
+  document.getElementById('list-date').value   = '';
+  renderList();
+}
+
+// ── CSV 내보내기 ──────────────────────────────────────────────
+function exportCSV() {
+  const filtered = getFiltered('list-search', 'list-cat', 'list-date');
+  const grouped  = groupByOrder(filtered);
+  let csv = '\uFEFF검사명,저자,구분,구성품,상품코드,제작수량,의뢰일\n';
+  grouped.forEach(g => {
+    if (g.components.length) {
+      g.components.forEach(c => {
+        csv += [g.test_name, g.author, g.category, c.comp, c.code, c.qty, g.date].map(v=>`"${(v||'').replace(/"/g,'""')}"`).join(',') + '\n';
+      });
+    } else {
+      csv += [g.test_name, g.author, g.category, '', '', '', g.date].map(v=>`"${(v||'').replace(/"/g,'""')}"`).join(',') + '\n';
+    }
+  });
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = `추가제작_의뢰서_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ── XSS 방지 ──────────────────────────────────────────────────
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── 초기 렌더 ─────────────────────────────────────────────────
+renderList();
+</script>
+</body>
+</html>
